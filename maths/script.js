@@ -1,86 +1,168 @@
-const MATHS_DATA_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/content.json"
+const DATA_URL = "../content.json"
+const FALLBACK_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/content.json"
 
-const mathIndex = document.getElementById("math-index")
-const mathList = document.getElementById("math-list")
-const statusMessage = document.getElementById("math-status")
+const indexElement = document.getElementById("math-index")
+const listElement = document.getElementById("math-list")
+const statusElement = document.getElementById("math-status")
+const searchElement = document.getElementById("search")
 
-function createIndexItem(title, entryId) {
-    const item = document.createElement("li")
-    const link = document.createElement("a")
+const descriptionKeys = new Set(["説明", "setumei", "description", "summary"])
 
-    link.href = `#${entryId}`
-    link.textContent = title
-    item.append(link)
-    return item
+async function fetchData() {
+    for (const url of [DATA_URL, FALLBACK_URL]) {
+        try {
+            const response = await fetch(url, { cache: "no-store" })
+            if (response.ok) return response.json()
+        } catch {
+            // Try the next source.
+        }
+    }
+    throw new Error("数学データを取得できませんでした")
 }
 
-function createMathEntry(values, index) {
-    const [title, summary, description, tag, reference] = values
-    const article = document.createElement("article")
-    const heading = document.createElement("header")
-    const number = document.createElement("span")
-    const titleElement = document.createElement("h2")
-    const summaryElement = document.createElement("p")
-    const descriptionElement = document.createElement("p")
-    const details = document.createElement("footer")
-    const tagElement = document.createElement("span")
-    const referenceElement = document.createElement("span")
-    const entryId = `math-field-${index + 1}`
+function createElement(tag, className, text) {
+    const element = document.createElement(tag)
+    if (className) element.className = className
+    if (text !== undefined) element.textContent = text
+    return element
+}
 
-    article.className = "topic-entry"
-    article.id = entryId
-    heading.className = "topic-entry-heading"
-    number.className = "topic-entry-number"
-    number.textContent = String(index + 1).padStart(2, "0")
-    titleElement.textContent = title
-    heading.append(number, titleElement)
-    summaryElement.className = "topic-entry-summary"
-    summaryElement.textContent = summary
-    descriptionElement.className = "topic-entry-description"
-    descriptionElement.textContent = description
-    details.className = "topic-entry-details"
-    tagElement.className = "topic-entry-tag"
-    tagElement.textContent = tag
-    referenceElement.className = "topic-entry-reference"
-    referenceElement.textContent = reference
-    details.append(tagElement, referenceElement)
-    article.append(heading, summaryElement, descriptionElement, details)
-    return article
+function createLink(url, description) {
+    const normalizedUrl = /^https?:\/\//i.test(url)
+        ? url
+        : `https://${url}`
+    const link = createElement("a", "math-link-card")
+    link.href = normalizedUrl
+    link.target = "_blank"
+    link.rel = "noopener noreferrer"
+
+    const text = createElement("span", "math-link-text")
+    text.append(
+        createElement("strong", "", url),
+        createElement("span", "", description)
+    )
+    link.append(
+        text,
+        createElement("span", "math-link-icon", "↗")
+    )
+    link.querySelector(".math-link-icon").setAttribute("aria-hidden", "true")
+    return link
+}
+
+function createLegacyEntry(key, values, index) {
+    const [title, summary, description, tag, reference] = values
+    const entry = createElement("article", "topic-entry math-field", undefined)
+    entry.id = `math-field-${index + 1}`
+
+    const heading = createElement("header", "topic-entry-heading")
+    heading.append(
+        createElement("span", "topic-entry-number", String(index + 1).padStart(2, "0")),
+        createElement("h2", "", title)
+    )
+    entry.append(
+        heading,
+        createElement("p", "topic-entry-description", description || summary)
+    )
+    if (tag || reference) {
+        entry.append(createElement(
+            "p",
+            "topic-entry-details",
+            [tag, reference].filter(Boolean).join(" / ")
+        ))
+    }
+    entry.dataset.search = [key, title, summary, description, tag, reference]
+        .join(" ")
+        .toLocaleLowerCase()
+    return entry
+}
+
+function createObjectEntry(key, record, index) {
+    const entryId = `math-field-${index + 1}`
+    const entry = createElement("article", "topic-entry math-field")
+    entry.id = entryId
+
+    const heading = createElement("header", "topic-entry-heading")
+    heading.append(
+        createElement("span", "topic-entry-number", String(index + 1).padStart(2, "0")),
+        createElement("h2", "", key.replaceAll("_", " "))
+    )
+    entry.append(heading)
+
+    const descriptionKey = Object.keys(record).find(keyName => descriptionKeys.has(keyName))
+    const description = descriptionKey ? record[descriptionKey] : ""
+    if (description) entry.append(createElement("p", "topic-entry-description", description))
+
+    const links = Object.entries(record).filter(([name, value]) =>
+        !descriptionKeys.has(name) &&
+        typeof value === "string" &&
+        name !== "タグ"
+    )
+    const grid = createElement("div", "math-link-grid")
+    links.forEach(([url, text]) => grid.append(createLink(url, text)))
+    entry.append(grid)
+
+    entry.dataset.search = [
+        key,
+        description,
+        ...links.flat()
+    ].join(" ").toLocaleLowerCase()
+    return entry
+}
+
+function filterEntries(query) {
+    const searchText = query.trim().toLocaleLowerCase()
+    let count = 0
+
+    for (const entry of listElement.querySelectorAll(".topic-entry")) {
+        const visible = !searchText || entry.dataset.search.includes(searchText)
+        entry.hidden = !visible
+        if (visible) count++
+    }
+    for (const link of indexElement.querySelectorAll("a")) {
+        const entry = document.querySelector(link.hash)
+        link.parentElement.hidden = !entry || entry.hidden
+    }
+
+    statusElement.hidden = !searchText
+    statusElement.textContent = searchText
+        ? count ? `${count}件の分野を表示中` : "一致する分野が見つかりませんでした。"
+        : ""
+    statusElement.classList.toggle("is-empty", searchText && count === 0)
 }
 
 async function loadMathFields() {
     try {
-        const response = await fetch(MATHS_DATA_URL, { cache: "no-store" })
-        if (!response.ok) {
-            throw new Error(`GitHubから数学データを取得できません（HTTP ${response.status}）。`)
-        }
-
-        const data = await response.json()
+        const data = await fetchData()
         if (!data || typeof data !== "object" || Array.isArray(data)) {
-            throw new Error("数学データは識別子をキーにしたJSONオブジェクトにしてください。")
+            throw new Error("数学データの形式が正しくありません")
         }
 
         const entries = Object.entries(data)
-        for (const [key, values] of entries) {
-            if (!key || !Array.isArray(values) || values.length < 5 || values.slice(0, 5).some(value => typeof value !== "string")) {
-                throw new Error(`「${key}」のデータ形式が正しくありません。`)
-            }
-        }
+        indexElement.replaceChildren(...entries.map(([key, value], index) => {
+            const title = Array.isArray(value) ? value[0] : key.replaceAll("_", " ")
+            const item = createElement("li")
+            const link = createElement("a", "", title)
+            link.href = `#math-field-${index + 1}`
+            item.append(link)
+            return item
+        }))
+        listElement.replaceChildren(...entries.map(([key, value], index) =>
+            Array.isArray(value)
+                ? createLegacyEntry(key, value, index)
+                : createObjectEntry(key, value, index)
+        ))
 
-        mathIndex.replaceChildren(...entries.map(([, values], index) => createIndexItem(values[0], `math-field-${index + 1}`)))
-        mathList.replaceChildren(...entries.map(([, values], index) => createMathEntry(values, index)))
-
-        if (entries.length === 0) {
-            statusMessage.textContent = "数学の分野はまだありません。"
-            statusMessage.classList.add("is-empty")
-        } else {
-            statusMessage.hidden = true
+        statusElement.hidden = entries.length > 0
+        if (!entries.length) {
+            statusElement.textContent = "数学の分野はまだありません。"
+            statusElement.classList.add("is-empty")
         }
     } catch (error) {
-        console.error("数学データの読み込みに失敗しました:", error)
-        statusMessage.textContent = `数学データを読み込めませんでした: ${error.message}`
-        statusMessage.classList.add("is-error")
+        statusElement.textContent = error.message
+        statusElement.classList.add("is-error")
+        statusElement.hidden = false
     }
 }
 
+searchElement.addEventListener("input", event => filterEntries(event.target.value))
 loadMathFields()
