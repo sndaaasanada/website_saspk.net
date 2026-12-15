@@ -12,12 +12,25 @@ function createElement(tag, className, text) {
 function readServiceData(item, index) {
     const name = item.dataset.name?.trim()
     const description = item.dataset.description?.trim() || ""
+    const url = item.dataset.url?.trim()
 
     if (!name) {
         throw new Error(`${index + 1}件目のサービスに data-name がありません。`)
     }
 
-    return { name, description }
+    if (url) {
+        let parsedUrl
+        try {
+            parsedUrl = new URL(url, document.baseURI)
+        } catch {
+            throw new Error(`${index + 1}件目のサービスの data-url が正しいURLではありません。`)
+        }
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+            throw new Error(`${index + 1}件目のサービスURLには http または https を指定してください。`)
+        }
+    }
+
+    return { name, description, url }
 }
 
 function createServiceEntry(service, index) {
@@ -25,7 +38,19 @@ function createServiceEntry(service, index) {
     const article = createElement("article", "service-card")
     const heading = createElement("header", "service-card-heading")
     const number = createElement("span", "service-number", String(index + 1).padStart(2, "0"))
-    const title = createElement("h2", "", service.name)
+    const title = createElement("h2")
+    if (service.url) {
+        const link = createElement("a", "service-link", service.name)
+        const arrow = createElement("span", "service-link-arrow", "↗")
+        arrow.setAttribute("aria-hidden", "true")
+        link.href = service.url
+        link.target = "_blank"
+        link.rel = "noopener noreferrer"
+        link.append(arrow)
+        title.append(link)
+    } else {
+        title.textContent = service.name
+    }
 
     heading.append(number, title)
     article.append(heading)

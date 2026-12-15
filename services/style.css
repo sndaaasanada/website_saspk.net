@@ -91,6 +91,22 @@
   overflow-wrap: anywhere;
 }
 
+.service-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .4em;
+  color: inherit;
+}
+
+.service-link:hover,
+.service-link:focus-visible { color: var(--accent-dark); }
+
+.service-link-arrow {
+  color: var(--accent);
+  font-size: .78em;
+  font-weight: 800;
+}
+
 .service-description {
   margin: 6px 0 0 39px;
   color: var(--muted);
