@@ -1,0 +1,136 @@
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            background: #f2f2f2;
+            font-family: sans-serif;
+        }
+
+        .editor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .boards {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .board {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(var(--grid-size), var(--cell-size));
+            grid-template-rows: repeat(var(--grid-size), var(--cell-size));
+            border: 2px solid #111;
+            background: #fff;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .cell {
+            width: var(--cell-size);
+            height: var(--cell-size);
+            padding: 0;
+            border: 0;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+            background: #fff;
+            cursor: crosshair;
+        }
+
+        .cell.black {
+            background: #000;
+        }
+
+        .cell.fixed {
+            cursor: default;
+            background: #fff;
+        }
+
+        .cell.fixed.black {
+            background: #000;
+        }
+
+        .cell.reserved {
+            background: #e5e7eb;
+        }
+
+        .cell.format {
+            outline: 1px solid #c33;
+            outline-offset: -1px;
+        }
+
+        button {
+            padding: 8px 16px;
+        }
+
+        select {
+            padding: 7px;
+        }
+
+        #maskDescription {
+            min-height: 1.2em;
+            margin: 0;
+            text-align: center;
+        }
+
+        .readout {
+            width: min(900px, 90vw);
+            display: grid;
+            gap: 10px;
+        }
+
+        .readout h2,
+        .readout h3 {
+            margin: 0;
+        }
+
+        .readout-section {
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        .readout-value {
+            margin: 6px 0 0;
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            line-height: 1.5;
+            font-family: Consolas, monospace;
+            white-space: pre-wrap;
+        }
+
+        .header-bits {
+            display: inline-block;
+            padding: 2px 4px;
+            border: 2px solid #d00;
+            border-radius: 4px;
+            color: #b00;
+        }
+
+        .decode-part {
+            display: block;
+            margin-top: 6px;
+        }
