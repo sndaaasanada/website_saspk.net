@@ -1,4 +1,4 @@
-const DIARY_DATA_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/diarie.json"
+const DIARY_DATA_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/pub/diarie.json"
 
 const dateList = document.getElementById("date-list")
 const diaryList = document.getElementById("diary-list")

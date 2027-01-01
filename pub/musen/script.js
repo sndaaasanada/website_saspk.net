@@ -1,4 +1,4 @@
-const CONTEST_DATA_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/musen.json"
+const CONTEST_DATA_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/pub/musen.json"
 
 const contestIndex = document.getElementById("contest-index")
 const contestList = document.getElementById("contest-list")

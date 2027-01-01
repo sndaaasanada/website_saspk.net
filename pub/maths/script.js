@@ -1,5 +1,5 @@
 const DATA_URL = "../content.json"
-const FALLBACK_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/content.json"
+const FALLBACK_URL = "https://raw.githubusercontent.com/sndaaasanada/website_saspk.net/refs/heads/main/pub/content.json"
 
 const indexElement = document.getElementById("math-index")
 const listElement = document.getElementById("math-list")
